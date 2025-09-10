@@ -4,6 +4,7 @@ export interface CourseListParams {
   limit?: number;
   status?: 'preparing' | 'confirmed' | 'failed' | 'all';
   creator?: string;
+  userAddress?: string;
 }
 
 // 用户课程数据

@@ -50,10 +50,7 @@ export class CourseService {
       hasPrev: boolean;
     };
   }> {
-    const response = await apiClient.get<{
-      courses: CourseIndex[];
-      pagination: any;
-    }>('/courses', params);
+    const response = await apiClient.get('/courses', params);
     
     if (!response.success || !response.data) {
       throw new Error(response.error?.message || 'Failed to get course list');

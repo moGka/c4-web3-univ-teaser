@@ -38,6 +38,7 @@ export function useCourseList(initialParams: CourseListParams = {}) {
   });
 
   const [params, setParams] = useState<CourseListParams>(initialParams);
+  const [courses, setCourses] = useState<CourseIndex[]>([])
   const [createdCourses, setCreatedCourses] = useState<Course[]>([])
 
   const fetchCourses = useCallback(async (searchParams: CourseListParams = params) => {
@@ -45,6 +46,8 @@ export function useCourseList(initialParams: CourseListParams = {}) {
 
     try {
       const result = await CourseService.getCourseList(searchParams);
+      console.log("首页课程列表", result.courses)
+      setCourses(result.courses)
       setState({
         data: result.courses,
         pagination: result.pagination,
@@ -81,6 +84,7 @@ export function useCourseList(initialParams: CourseListParams = {}) {
   return {
     ...state,
     params,
+    courses,
     createdCourses,
     updateParams,
     fetchCourses,

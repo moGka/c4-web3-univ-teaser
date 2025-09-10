@@ -1,11 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import CourseCard from '../components/CourseCard';
 import { Course } from '../types';
+import { useWallet } from '../context/WalletContext'
+import { useCourseList } from '../hooks/useCourseAPI'
 
 const Home: React.FC = () => {
-  const [courses, setCourses] = useState<Course[]>([]);
+  const { address, contractService } = useWallet()
+  const { courses, fetchCourses } = useCourseList()
 
   useEffect(() => {
+    fetchCourseList()
+    return
     const mockCourses: Course[] = [
       {
         id: '1',
@@ -38,19 +43,26 @@ const Home: React.FC = () => {
         createdAt: '2024-01-08'
       }
     ];
-    setCourses(mockCourses);
-  }, []);
+  }, [address]);
+
+  const fetchCourseList = async () => {
+    await fetchCourses({
+      page: 1,
+      limit: 20,
+      userAddress: address ?? ""
+    })
+  }
 
   const handleApprove = (courseId: string) => {
-    setCourses(courses.map(course => 
-      course.id === courseId ? { ...course, isApproved: true } : course
-    ));
+    // setCourses(courses.map(course => 
+    //   course.id === courseId ? { ...course, isApproved: true } : course
+    // ));
   };
 
   const handlePurchase = (courseId: string) => {
-    setCourses(courses.map(course => 
-      course.id === courseId ? { ...course, isPurchased: true } : course
-    ));
+    // setCourses(courses.map(course => 
+    //   course.id === courseId ? { ...course, isPurchased: true } : course
+    // ));
   };
 
   return (
@@ -60,14 +72,26 @@ const Home: React.FC = () => {
         <p>探索Web3世界，掌握区块链核心技术</p>
       </div>
       <div className="courses-grid">
-        {courses.map(course => (
+        {courses.map(course => {
+           const {
+            txHash, courseId, confirmedAt, creator, ...others
+          } = course
+          const displayModel = {
+              ...others,
+              id:`${course.courseId}`,
+              instructor: course.creator,
+              isApproved: course.hasPurchased,
+              isPurchased: course.hasPurchased
+          }
+          return(
           <CourseCard
-            key={course.id}
-            course={course}
+            key={course.courseId}
+            course={displayModel}
             onApprove={handleApprove}
             onPurchase={handlePurchase}
           />
-        ))}
+        )
+        })}
       </div>
     </div>
   );

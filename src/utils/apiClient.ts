@@ -82,6 +82,22 @@ class ApiClient {
     return url.toString()
   }
 
+  // 
+  private buildParamsUrl(endpoint: string, params?: Record<string, any>): string {
+  const url = new URL(`${this.baseUrl}${endpoint}`)
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (value === undefined && value !== null) {
+        url.searchParams.append(key, String(value))
+      }
+    })
+  }
+  const urlString = url.toString()
+  const paramsUrl = urlString.replace(this.baseUrl, "")
+
+  return paramsUrl
+}
+
   async request<T = any> (
     endpoint: string,
     config: RequestConfig = {}
@@ -91,7 +107,6 @@ class ApiClient {
       headers = {},
       body,
       timeout = this.defaultTimeout,
-      useAuth = false
     } = config;
 
     try {
@@ -158,7 +173,8 @@ class ApiClient {
     params?: Record<string, any>,
     config?: Omit<RequestConfig, 'method' | 'body'>
   ): Promise<ApiResponse<T>> {
-    const url = params ? this.buildUrl(endpoint, params) : endpoint;
+    const url = params ? this.buildParamsUrl(endpoint, params) : endpoint;
+    console.log("get 请求的url", url)
     return this.request<T>(url, { ...config, method: 'GET' });
   }
 
