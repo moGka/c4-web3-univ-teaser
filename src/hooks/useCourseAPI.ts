@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import CourseService from '../service/courseService';
 import{ CourseListParams, UserCourses } from '../types/service'
-import { Course, CourseIndex, CreateCourseRequest } from '../config/api';
+import { Course, CourseIndex, CreateCourseRequest, ConfirmCourseRequest } from '../config/api';
 import { ApiError } from '../utils/apiClient';
 
 // 基础状态Hook类型
@@ -38,6 +38,7 @@ export function useCourseList(initialParams: CourseListParams = {}) {
   });
 
   const [params, setParams] = useState<CourseListParams>(initialParams);
+  const [createdCourses, setCreatedCourses] = useState<Course[]>([])
 
   const fetchCourses = useCallback(async (searchParams: CourseListParams = params) => {
     setState(prev => ({ ...prev, loading: true, error: null }));
@@ -57,26 +58,33 @@ export function useCourseList(initialParams: CourseListParams = {}) {
         error: error instanceof ApiError ? error.message : 'Failed to fetch courses',
       }));
     }
-  }, [params]);
+  }, []);
 
-  useEffect(() => {
-    fetchCourses();
-  }, [fetchCourses]);
+  const fetchMyCreatedCourses = useCallback(async (address: string) => {
+    try {
+      const result = await CourseService.fetchMyCreatedCourses(address)
+      if (result) {
+        console.log(result)
+        setCreatedCourses(result)
+        console.log('我创建的课程', createdCourses)
+      }
+    } catch (error) {
+
+    }
+  }, []) 
+
 
   const updateParams = useCallback((newParams: Partial<CourseListParams>) => {
     setParams(prev => ({ ...prev, ...newParams }));
   }, []);
 
-  const refresh = useCallback(() => {
-    fetchCourses(params);
-  }, [fetchCourses, params]);
-
   return {
     ...state,
     params,
+    createdCourses,
     updateParams,
-    refresh,
     fetchCourses,
+    fetchMyCreatedCourses
   };
 }
 
@@ -116,11 +124,11 @@ export function useCreateCourse() {
     }
   }, []);
 
-  const confirmCourse = useCallback(async (uuid: string, txHash: string) => {
+  const confirmCourse = useCallback(async (req: ConfirmCourseRequest) => {
     setState(prev => ({ ...prev, loading: true, error: null }));
 
     try {
-      const result = await CourseService.confirmCourse(uuid, txHash);
+      const result = await CourseService.confirmCourse(req);
       setState(prev => ({ ...prev, loading: false }));
       return result;
     } catch (error) {

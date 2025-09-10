@@ -55,15 +55,15 @@ export interface PaginatedApiResponse<T> extends ApiResponse<{
 
 // 课程相关类型
 export interface Course {
-  courseId: number;
-  title: string;
-  description: string;
-  price: number;
-  creator: string;
-  status: 'preparing' | 'confirmed' | 'failed';
-  createdAt: string;
-  confirmedAt?: string;
-  txHash?: string;
+  courseId: number;       // 课程ID（用于合约和唯一标识）
+  title: string;          // 课程标题
+  content: string;        // 课程内容
+  price: number;          // 价格（YD代币）
+  creator: string;        // 创建者地址
+  status: 'preparing' | 'confirmed' | 'failed';   // 课程上链状态
+  createdAt: string;      // 创建时间
+  confirmedAt?: string;   // 确认时间
+  txHash?: string;  
 }
 
 export interface CourseIndex {
@@ -75,11 +75,21 @@ export interface CourseIndex {
   createdAt: string;
 }
 
+export interface PrepareCourseResponse {
+  courseId: number
+}
+
 export interface CreateCourseRequest {
   title: string;
   content: string;
   price: number;
   creator: string;
+}
+
+// 确认课程请求
+export interface ConfirmCourseRequest {
+  courseId: number;
+  txHash: string;
 }
 
 export interface CreateCourseResponse {

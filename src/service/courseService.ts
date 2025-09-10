@@ -5,6 +5,7 @@ import {
   CourseIndex, 
   CreateCourseRequest, 
   CreateCourseResponse,
+  ConfirmCourseRequest,
   PaginatedApiResponse,
   ApiResponse 
 } from '../config/api'
@@ -25,12 +26,8 @@ export class CourseService {
     return response.data
   }
 
-  static async confirmCourse(uuid: string, txHash: string, courseId?: number): Promise<CreateCourseResponse> {
-    const response = await apiClient.post('/courses/confirm', {
-      uuid,
-      txHash,
-      courseId
-    })
+  static async confirmCourse(data: ConfirmCourseRequest): Promise<CreateCourseResponse> {
+    const response = await apiClient.post('/courses/confirm',data)
     if (!response.success || !response.data) {
       throw new Error(response.error?.message || 'Failed to confirm course');
     }
@@ -63,6 +60,21 @@ export class CourseService {
     }
     
     return response.data;
+  }
+
+  /**
+   * 获取创建的课程列表
+   * @param address 钱包地址
+   * @returns 
+   */
+  static async fetchMyCreatedCourses(address: string): Promise<Course[]> {
+     const response = await apiClient.get(`/users/${address}/courses/created`)
+
+    if (!response.success || !response.data) {
+      throw Error(response.error?.message || '获取创建课程失败')
+    }
+
+    return response.data.courses as Course[]
   }
 
   /**

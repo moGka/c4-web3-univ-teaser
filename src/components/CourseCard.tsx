@@ -32,7 +32,7 @@ const CourseCard: React.FC<CourseCardProps> = ({
         <div className="course-meta">
           <div className="instructor-info">
             <div className="instructor-avatar">{course.instructor.charAt(0)}</div>
-            <span className="instructor-name">{course.instructor}</span>
+            <span className="instructor-name">{ `创作者: ${course.instructor.slice(0, 6)}...${course.instructor.slice(-4)}`}</span>
           </div>
           <div className="course-stats">
             <span className="stat-item">⭐ 4.8</span>

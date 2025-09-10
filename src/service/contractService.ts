@@ -1,13 +1,15 @@
 import { ethers } from "ethers";
 import YDTokenABI from '../contract/YDToken'
 import TokenExchangeABI from '../contract/TokenExchange'
+import UniversityABI from "../contract/University";
 
 
 // 合约地址
 const CONTRACT_ADDRESS = {
   localhost: {
-    YDToken: '0xc6e7DF5E7b4f2A278906862b61205850344D4e7d',
-    TokenExchange: '0x59b670e9fA9D0A427751Af201D676719a970857b'
+    YDToken: '0x5FbDB2315678afecb367f032d93F642f64180aa3',
+    TokenExchange: '0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512',
+    University: '0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0'
   }
 }
 
@@ -49,6 +51,14 @@ export class ContractService {
     return new ethers.Contract(
       CONTRACT_ADDRESS.localhost.TokenExchange,
       TokenExchangeABI.abi,
+      this.signer
+    )
+  }
+
+  private _getUniversityContract() {
+    return new ethers.Contract(
+      CONTRACT_ADDRESS.localhost.University,
+      UniversityABI.abi,
       this.signer
     )
   }
@@ -115,11 +125,27 @@ export class ContractService {
     }
   }
 
+  // 查询合约可兑换余额
   async checkYDTokenSupply(): Promise<number | null> {
     const ydTokenContract = this._getYDTokenContract()
-    const totalSupply = await ydTokenContract.balanceOf("0x59b670e9fA9D0A427751Af201D676719a970857b");
+    const totalSupply = await ydTokenContract.balanceOf(CONTRACT_ADDRESS.localhost.TokenExchange);
     console.log(`TokenExchange可用余额：${totalSupply}`)
     return totalSupply
+  }
+
+  async createCourse(courseId: number, price: number): Promise<string> {
+    const contract = this._getUniversityContract()
+    try {
+      const tx = await contract.createCourse(courseId, price)
+      console.log("交易发送，等待确认...", tx.hash);
+      const receipt = await tx.wait()
+      if (receipt) {
+        console.log("课程上链成功", receipt)
+      }
+      return tx.hash
+    } catch (error) {
+      throw new Error("创建课程合约调用失败")
+    }
   }
 }
 
