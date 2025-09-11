@@ -40,6 +40,7 @@ export function useCourseList(initialParams: CourseListParams = {}) {
   const [params, setParams] = useState<CourseListParams>(initialParams);
   const [courses, setCourses] = useState<CourseIndex[]>([])
   const [createdCourses, setCreatedCourses] = useState<Course[]>([])
+  const [purchasedCourses, setPurchasedCourses] = useState<Course[]>([])
 
   const fetchCourses = useCallback(async (searchParams: CourseListParams = params) => {
     setState(prev => ({ ...prev, loading: true, error: null }));
@@ -63,6 +64,9 @@ export function useCourseList(initialParams: CourseListParams = {}) {
     }
   }, []);
 
+  /**
+   * 获取用户创建的课程
+   */
   const fetchMyCreatedCourses = useCallback(async (address: string) => {
     try {
       const result = await CourseService.fetchMyCreatedCourses(address)
@@ -70,6 +74,19 @@ export function useCourseList(initialParams: CourseListParams = {}) {
         console.log(result)
         setCreatedCourses(result)
         console.log('我创建的课程', createdCourses)
+      }
+    } catch (error) {
+
+    }
+  }, []) 
+
+  const fetchPurchasedCourses = useCallback(async (address: string) => {
+    try {
+      const result = await CourseService.fetchPurchasedCourses(address)
+      if (result) {
+        console.log(result)
+        setPurchasedCourses(result)
+        console.log('我购买的课程', createdCourses)
       }
     } catch (error) {
 
@@ -86,8 +103,10 @@ export function useCourseList(initialParams: CourseListParams = {}) {
     params,
     courses,
     createdCourses,
+    purchasedCourses,
     updateParams,
     fetchCourses,
+    fetchPurchasedCourses,
     fetchMyCreatedCourses
   };
 }

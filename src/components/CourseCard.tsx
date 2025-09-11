@@ -47,11 +47,11 @@ const CourseCard: React.FC<CourseCardProps> = ({
         {showActions && (
           <div className="course-actions">
             <button 
-              className={`btn-action ${course.isApproved ? 'approved' : 'approve'}`}
+              className={`btn-action ${(course.isApproved || course.isPurchased) ? 'approved' : 'approve'}`}
               onClick={() => onApprove && onApprove(course.price)}
-              disabled={course.isApproved || approving}
+              disabled={ (course.isApproved || course.isPurchased) || approving }
             >
-              { approving ? "正在认可..." : (course.isApproved ? '✓ 已认可' : '👍 认可')}
+              { approving ? "正在认可..." : ((course.isApproved || course.isPurchased) ? '✓ 已认可' : '👍 Approve')}
             </button>
             <button 
               className={`btn-action ${course.isPurchased ? 'purchased' : 'purchase'}`}

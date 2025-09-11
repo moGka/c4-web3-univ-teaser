@@ -65,12 +65,22 @@ export class CourseService {
    * @returns 
    */
   static async fetchMyCreatedCourses(address: string): Promise<Course[]> {
-     const response = await apiClient.get(`/users/${address}/courses/created`)
+    const response = await apiClient.get(`/users/${address}/courses/created`)
 
     if (!response.success || !response.data) {
       throw Error(response.error?.message || '获取创建课程失败')
     }
 
+    return response.data.courses as Course[]
+  }
+
+  static async fetchPurchasedCourses(address: string): Promise<Course[]> {
+    const response = await apiClient.get(`/users/${address}/courses/purchased`)
+
+    if (!response.success || !response.data) {
+      throw Error(response.error?.message || '获取已购课程失败')
+    }
+    
     return response.data.courses as Course[]
   }
 
