@@ -133,6 +133,7 @@ export class ContractService {
     return totalSupply
   }
 
+  // 创建课程
   async createCourse(courseId: number, price: number): Promise<string> {
     const contract = this._getUniversityContract()
     try {
@@ -145,6 +146,38 @@ export class ContractService {
       return tx.hash
     } catch (error) {
       throw new Error("创建课程合约调用失败")
+    }
+  }
+
+  // 授权金额
+  async approveCourse(price: string, address: string = CONTRACT_ADDRESS.localhost.University) {
+    const ydToken = this._getYDTokenContract()
+    const amountWei = price
+
+    return ydToken.approve(address, amountWei, {
+      gasLimit: GAS_LIMITS.APPROVE
+    })
+  }
+
+  // 购买课程
+  async purchaseCourse(courseId: number, price: number) {
+    const univContract = this._getUniversityContract()
+    try {
+
+      // 检查授权额度
+      const userAddress = await this.signer.getAddress()
+      const allowance = await univContract.getUserAllowance(userAddress)
+      console.log("授权的代币", allowance)
+      if (parseInt(allowance) < price) {
+        throw new Error("末授权")
+      }
+
+      return univContract.purchaseCourse(courseId, {
+        gasLimit: GAS_LIMITS.COURSE_PURCHASE
+      })
+
+    } catch (error) {
+      
     }
   }
 }

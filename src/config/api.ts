@@ -77,6 +77,7 @@ export interface CourseIndex {
   confirmedAt?: string;   // 确认时间
   txHash?: string;  
   hasPurchased: boolean   // 是否购买
+  hasApproved: boolean    // 是否已授权
 }
 
 export interface PrepareCourseResponse {

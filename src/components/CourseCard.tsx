@@ -4,13 +4,17 @@ import { Course } from '../types';
 interface CourseCardProps {
   course: Course;
   showActions?: boolean;
-  onApprove?: (courseId: string) => void;
-  onPurchase?: (courseId: string) => void;
+  approving?: boolean;
+  purchasing?: boolean;
+  onApprove?: (price: number) => void;
+  onPurchase?: (courseId: number, price: number) => void;
 }
 
 const CourseCard: React.FC<CourseCardProps> = ({ 
   course, 
   showActions = true, 
+  approving = false,
+  purchasing = false,
   onApprove, 
   onPurchase 
 }) => {
@@ -18,7 +22,7 @@ const CourseCard: React.FC<CourseCardProps> = ({
     <div className="course-card">
       <div className="course-image">
         <div className="course-category">Web3</div>
-        {course.isApproved && <div className="verified-badge">✓</div>}
+        {course.isPurchased && <div className="verified-badge">✓</div>}
       </div>
       
       <div className="course-body">
@@ -44,17 +48,17 @@ const CourseCard: React.FC<CourseCardProps> = ({
           <div className="course-actions">
             <button 
               className={`btn-action ${course.isApproved ? 'approved' : 'approve'}`}
-              onClick={() => onApprove && onApprove(course.id)}
-              disabled={course.isApproved}
+              onClick={() => onApprove && onApprove(course.price)}
+              disabled={course.isApproved || approving}
             >
-              {course.isApproved ? '✓ 已认可' : '👍 认可'}
+              { approving ? "正在认可..." : (course.isApproved ? '✓ 已认可' : '👍 认可')}
             </button>
             <button 
               className={`btn-action ${course.isPurchased ? 'purchased' : 'purchase'}`}
-              onClick={() => onPurchase && onPurchase(course.id)}
-              disabled={course.isPurchased}
+              onClick={() => onPurchase && onPurchase(parseInt(course.id), course.price)}
+              disabled={course.isPurchased || purchasing}
             >
-              {course.isPurchased ? '✓ 已购买' : '💎 购买'}
+              { purchasing ? '购买中...' : (course.isPurchased ? '✓ 已购买' : '💎 购买') }
             </button>
           </div>
         )}

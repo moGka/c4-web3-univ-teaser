@@ -29,7 +29,6 @@ export const WalletProvider: React.FC<WalletProviderProps> = ({children}) => {
    */
   const refreshBalance = useCallback(async () => {
     if (wallet.address) {
-      debugger
       const balances = await contractService?.getTokenBalances(wallet.address)
       if (balances) {
         console.log("刷新余额", {
