@@ -12,7 +12,7 @@ const Home: React.FC = () => {
 
   useEffect(() => {
     fetchCourseList()
-  }, [address]);
+  }, [address, approvingCourse, purchasingCourse]);
 
   const fetchCourseList = async () => {
     await fetchCourses({
@@ -22,11 +22,13 @@ const Home: React.FC = () => {
     })
   }
 
-  const handleApprove = async (price: number) => {
+  const handleApprove = async (courseId: number, price: number) => {
     if (!address) {
       alert("请连接钱包")
       return
     }
+
+    setApprovingCourse(perv => new Set(perv).add(courseId.toString()))
 
     try {
 
@@ -38,6 +40,13 @@ const Home: React.FC = () => {
 
     } catch (error) {
 
+    } finally {
+      // 清除授权状态
+      setApprovingCourse(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(courseId.toString());
+        return newSet;
+      });
     }
   };
 
@@ -47,16 +56,21 @@ const Home: React.FC = () => {
       return
     }
 
+    setPurchasingCourse(prev => new Set(prev).add(courseId.toString()))
+
     try {
       const tx = await contractService?.purchaseCourse(courseId, price)
       const receipt = await tx.wait()
       console.log(`✅ 购买上链: ${tx.hash}`, receipt)
     } catch (error) {
       throw new Error("购买课程失败")
+    } finally {
+      setPurchasingCourse(prev => {
+        const newSet = new Set(prev)
+        newSet.delete(courseId.toString())
+        return newSet
+      })
     }
-    // setCourses(courses.map(course => 
-    //   course.id === courseId ? { ...course, isPurchased: true } : course
-    // ));
   };
 
   return (

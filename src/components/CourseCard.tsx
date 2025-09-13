@@ -6,7 +6,7 @@ interface CourseCardProps {
   showActions?: boolean;
   approving?: boolean;
   purchasing?: boolean;
-  onApprove?: (price: number) => void;
+  onApprove?: (courseId: number, price: number) => void;
   onPurchase?: (courseId: number, price: number) => void;
 }
 
@@ -48,7 +48,7 @@ const CourseCard: React.FC<CourseCardProps> = ({
           <div className="course-actions">
             <button 
               className={`btn-action ${(course.isApproved || course.isPurchased) ? 'approved' : 'approve'}`}
-              onClick={() => onApprove && onApprove(course.price)}
+              onClick={() => onApprove && onApprove(parseInt(course.id), course.price)}
               disabled={ (course.isApproved || course.isPurchased) || approving }
             >
               { approving ? "正在认可..." : ((course.isApproved || course.isPurchased) ? '✓ 已认可' : '👍 Approve')}
